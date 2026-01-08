@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Game Bahasa Inggris Kelas 7</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right,#74ebd5,#acb6e5);
+    margin:0;
+}
+.container{
+    max-width:900px;
+    margin:20px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+img{
+    display:block;
+    margin:auto;
+    width:200px;
+}
+h1,h3{text-align:center}
+.question{font-size:22px;margin-bottom:15px}
+.options label{
+    display:block;
+    background:#f1f1f1;
+    margin:8px 0;
+    padding:10px;
+    border-radius:8px;
+    cursor:pointer;
+}
+.correct{background:#c8e6c9 !important}
+.wrong{background:#ffcdd2 !important}
+.buttons{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+.next{background:#4CAF50;color:white}
+.prev{background:#2196F3;color:white}
+.reset{background:#f44336;color:white;width:100%;margin-top:15px}
+.result{text-align:center;font-size:22px;margin-top:20px}
+.answer-key{
+    background:#f9f9f9;
+    padding:15px;
+    border-radius:10px;
+    margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f">
+
+<h1>HAIKAL LEARNING CENTRE 67 69 </h1>
+<h3 id="chapter"></h3>
+
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+
+<div class="buttons">
+<button class="prev" onclick="prevQuestion()">Previous</button>
+<button class="next" onclick="nextQuestion()">Next</button>
+</div>
+
+<button class="reset" onclick="resetQuiz()">Mulai Lagi</button>
+
+<div class="result" id="result"></div>
+<div class="answer-key" id="answerKey"></div>
+</div>
+
+<script>
+const quizData = [
+{c:"BAB 1: Greetings",q:"What do you say when you meet someone in the morning?",o:["Good night","Good morning","Good bye","See you"],a:1},
+{c:"BAB 1",q:"'How are you?' means ...",o:["Siapa namamu?","Apa kabar?","Di mana kamu?","Kamu siapa?"],a:1},
+{c:"BAB 1",q:"Response of 'Good afternoon' is ...",o:["Good evening","Good afternoon","Good night","Good bye"],a:1},
+{c:"BAB 1",q:"Greeting before sleeping is ...",o:["Good morning","Good afternoon","Good night","Hello"],a:2},
+{c:"BAB 1",q:"'Nice to meet you' means ...",o:["Selamat tinggal","Senang bertemu","Apa kabar","Sampai jumpa"],a:1},
+
+{c:"BAB 2",q:"'My name is Andi' is used to ...",o:["Ask name","Introduce name","Say goodbye","Greeting"],a:1},
+{c:"BAB 2",q:"'I am from Jakarta' tells about ...",o:["Name","Age","Hobby","Origin"],a:3},
+{c:"BAB 2",q:"'How old are you?' asks about ...",o:["Name","Age","Address","Job"],a:1},
+{c:"BAB 2",q:"Response to 'Nice to meet you' is ...",o:["Thank you","Me too","Nice to meet you too","Sorry"],a:2},
+{c:"BAB 2",q:"'I am a student' tells about ...",o:["Hobby","Job","Address","Age"],a:1},
+
+{c:"BAB 3",q:"Descriptive text describes ...",o:["Story","Procedure","People or things","News"],a:2},
+{c:"BAB 3",q:"'She is tall and beautiful' describes ...",o:["Feeling","Character","Action","Time"],a:1},
+{c:"BAB 3",q:"Adjective is used to describe ...",o:["Verb","Noun","Adverb","Pronoun"],a:1},
+{c:"BAB 3",q:"'My cat is cute' is about ...",o:["Place","Animal","Time","Action"],a:1},
+{c:"BAB 3",q:"Descriptive text usually uses ... tense",o:["Past","Future","Present","Perfect"],a:2},
+
+{c:"BAB 4",q:"She ___ to school every day.",o:["go","goes","went","going"],a:1},
+{c:"BAB 4",q:"They ___ football on Sunday.",o:["plays","play","played","playing"],a:1},
+{c:"BAB 4",q:"Simple present shows ...",o:["Past habit","Daily activity","Future plan","Story"],a:1},
+{c:"BAB 4",q:"I ___ milk every morning.",o:["drink","drinks","drank","drinking"],a:0},
+{c:"BAB 4",q:"He ___ TV at night.",o:["watch","watches","watched","watching"],a:1},
+
+{c:"BAB 5",q:"Which one is adjective?",o:["Run","Happy","Eat","Play"],a:1},
+{c:"BAB 5",q:"Big, small, tall are ...",o:["Noun","Verb","Adjective","Adverb"],a:2},
+{c:"BAB 5",q:"'She has a ___ bag.'",o:["Quick","Beautiful","Run","Eat"],a:1},
+{c:"BAB 5",q:"Adjective describes ...",o:["Action","Object","Noun","Verb"],a:2},
+{c:"BAB 5",q:"'The room is clean' word 'clean' is ...",o:["Noun","Verb","Adjective","Adverb"],a:2},
+
+{c:"BAB 6",q:"There ___ a book on the table.",o:["is","are","was","were"],a:0},
+{c:"BAB 6",q:"There ___ many students.",o:["is","are","was","be"],a:1},
+{c:"BAB 6",q:"'There is' used for ...",o:["Plural","Singular","Past","Future"],a:1},
+{c:"BAB 6",q:"There ___ two cats.",o:["is","are","was","has"],a:1},
+{c:"BAB 6",q:"There is ___ apple.",o:["some","many","a","few"],a:2},
+
+{c:"BAB 7",q:"07.00 is ...",o:["Seven o'clock","Half past seven","Quarter to seven","Six o'clock"],a:0},
+{c:"BAB 7",q:"06.30 is ...",o:["Six o'clock","Half past six","Quarter past six","Half past seven"],a:1},
+{c:"BAB 7",q:"What time is it? means ...",o:["Jam berapa?","Hari apa","Di mana","Siapa"],a:0},
+{c:"BAB 7",q:"03.15 is ...",o:["Three o'clock","Quarter past three","Half past three","Quarter to three"],a:1},
+{c:"BAB 7",q:"04.45 is ...",o:["Quarter past four","Half past four","Quarter to five","Four o'clock"],a:2},
+
+{c:"BAB 8",q:"'Open the door!' is ...",o:["Statement","Question","Command","Greeting"],a:2},
+{c:"BAB 8",q:"'Don't run!' means ...",o:["Berlari","Jangan berlari","Ayo lari","Lari cepat"],a:1},
+{c:"BAB 8",q:"Instruction text gives ...",o:["Story","Opinion","Order","News"],a:2},
+{c:"BAB 8",q:"'Please sit down' is ...",o:["Rude","Polite command","Greeting","Question"],a:1},
+{c:"BAB 8",q:"'Close your book!' is an ...",o:["Advice","Command","Greeting","Story"],a:1},
+];
+
+let index=0;
+let answers=new Array(quizData.length).fill(null);
+let finished=false;
+
+function loadQuestion(){
+    document.getElementById("chapter").innerText=quizData[index].c;
+    document.getElementById("question").innerText=(index+1)+". "+quizData[index].q;
+    let opt="";
+    quizData[index].o.forEach((o,i)=>{
+        let cls="";
+        if(finished){
+            if(i===quizData[index].a) cls="correct";
+            else if(answers[index]===i) cls="wrong";
+        }
+        opt+=`<label class="${cls}">
+        <input type="radio" name="opt" ${answers[index]==i?"checked":""} ${finished?"disabled":""}
+        onclick="answers[${index}]=${i}"> ${o}</label>`;
+    });
+    document.getElementById("options").innerHTML=opt;
+}
+
+function nextQuestion(){
+    if(index<quizData.length-1){index++;loadQuestion();}
+    else showResult();
+}
+function prevQuestion(){
+    if(index>0){index--;loadQuestion();}
+}
+function showResult(){
+    finished=true;
+    let score=0;
+    quizData.forEach((q,i)=>{if(answers[i]==q.a)score++;});
+    document.getElementById("result").innerHTML=`Skor Anda: <b>${score}/40</b>`;
+    let key="<h3>Kunci Jawaban</h3>";
+    quizData.forEach((q,i)=>{key+=`${i+1}. ${q.o[q.a]}<br>`});
+    document.getElementById("answerKey").innerHTML=key;
+    loadQuestion();
+}
+function resetQuiz(){
+    index=0;finished=false;
+    answers.fill(null);
+    document.getElementById("result").innerHTML="";
+    document.getElementById("answerKey").innerHTML="";
+    loadQuestion();
+}
+loadQuestion();
+</script>
+</body>
+</html>
